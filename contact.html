@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact — Surendhar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav>
+    <div class="nav-logo">S<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="skills.html">Skills</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== CONTACT SECTION ===== -->
+  <section id="contact" class="page active">
+
+    <div class="page-header">
+      <span class="eyebrow">Let's Connect</span>
+      <h2>Get In Touch</h2>
+      <div class="divider"></div>
+      <p>Whether it's a project, opportunity or just a hello — I'd love to hear from you.</p>
+    </div>
+
+    <div class="contact-wrapper">
+
+      <!-- Left: Info -->
+      <div class="contact-info">
+        <p>
+          I'm currently open to internship opportunities, project collaborations and
+          campus placement discussions. Feel free to reach out anytime!
+        </p>
+
+        <div class="contact-details">
+
+          <div class="contact-detail-item">
+            <div class="contact-icon">📧</div>
+            <div class="contact-detail-text">
+              <div class="contact-detail-label">Email</div>
+              <div class="contact-detail-value">surendharjothii@gmail.com</div>
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+            <div class="contact-icon">📍</div>
+            <div class="contact-detail-text">
+              <div class="contact-detail-label">Location</div>
+              <div class="contact-detail-value">Tiruvannamalai, Tamil Nadu, India</div>
+            </div>
+          </div>
+
+          <div class="contact-detail-item">
+            <div class="contact-icon">💼</div>
+            <div class="contact-detail-text">
+              <div class="contact-detail-label">LinkedIn</div>
+              <div class="contact-detail-value">https://www.linkedin.com/in/surendhar-j-497a2722a/</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+
+      <!-- Right: Form -->
+      <div class="contact-form-box">
+        <h3>Send a Message</h3>
+
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" placeholder="" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="" />
+        </div>
+
+        <div class="form-group">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" placeholder="What's this about?" />
+        </div>
+
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" rows="5" placeholder="Write your message here..."></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitForm()">
+          Send Message →
+        </button>
+
+        <div class="form-success" id="successMsg">
+          ✅ Message sent! I'll get back to you soon.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>Designed & built with ❤️ by <span>Surendhar</span> &nbsp;·&nbsp; © 2025</p>
+  </footer>
+
+  <script>
+    function submitForm() {
+      const name    = document.getElementById('name').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+
+      if (!name || !email || !message) {
+        alert('Please fill in Name, Email and Message fields.');
+        return;
+      }
+
+      // Show success message
+      const btn = document.querySelector('.contact-form-box .btn');
+      btn.style.opacity = '0.5';
+      btn.style.pointerEvents = 'none';
+      btn.textContent = 'Sent!';
+      document.getElementById('successMsg').style.display = 'block';
+    }
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+function Experience() {
+  return (
+    <section id="experience" className="page">
+      <div className="page-header">
+        <span className="eyebrow">Work Snapshot</span>
+        <h2>Experience</h2>
+        <div className="divider"></div>
+        <p>
+          A brief look at my internship experience and the impact I made while
+          developing full-stack applications.
+        </p>
+      </div>
+
+      <div className="about-grid">
+        <div className="detail-card">
+          <h3>Internship • Virtusa</h3>
+          <div className="edu-item">
+            <div className="edu-degree">Full Stack Developer Intern</div>
+            <div className="edu-school">Worked on enterprise web applications</div>
+            <div className="edu-year">August 2025 – June 2026</div>
+          </div>
+          <p className="about-bio">
+            Contributed to frontend and backend modules, API integration, and
+            debugging while following Agile workflows and team collaboration.
+          </p>
+        </div>
+
+        <div className="detail-card">
+          <h3>What I Built</h3>
+          <div className="detail-row">
+            <span className="detail-label">Backend</span>
+            <span className="detail-value">REST APIs • Spring Boot</span>
+          </div>
+          <div className="detail-row">
+            <span className="detail-label">Frontend</span>
+            <span className="detail-value">React • Responsive UI</span>
+          </div>
+          <div className="detail-row">
+            <span className="detail-label">Database</span>
+            <span className="detail-value">MySQL • Data handling</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default Experience;

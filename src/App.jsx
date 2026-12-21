@@ -19,6 +19,80 @@ const sectionVariants = {
   },
 };
 
+const ambientCodeSnippets = [
+  [
+    "const render = async (input) => {",
+    "  const state = await resolve(input);",
+    "  const view = compose(state);",
+    "  return present(view);",
+    "};",
+    "",
+    "function compose(state) {",
+    "  return {",
+    "    ready: true,",
+    "    value: state,",
+    "    updatedAt: Date.now(),",
+    "  };",
+    "}",
+    "",
+    "export { render };",
+  ].join("\n"),
+  [
+    "class Service {",
+    "  private final Store store;",
+    "",
+    "  Result execute(Command command) {",
+    "    var state = store.read();",
+    "    var next = state.apply(command);",
+    "    store.write(next);",
+    "    return Result.from(next);",
+    "  }",
+    "}",
+    "",
+    "record Result(boolean ready) {}",
+    "",
+    "interface Store {",
+    "  State read();",
+    "  void write(State state);",
+    "}",
+  ].join("\n"),
+  [
+    "function Interface({ state }) {",
+    "  const ready = useReady(state);",
+    "",
+    "  return (",
+    "    <main data-ready={ready}>",
+    "      <Header />",
+    "      <Content state={state} />",
+    "      <Footer />",
+    "    </main>",
+    "  );",
+    "}",
+    "",
+    "const useReady = (value) =>",
+    "  useMemo(() => Boolean(value), [value]);",
+  ].join("\n"),
+];
+
+function CodeAmbience() {
+  return (
+    <div className="code-ambient" aria-hidden="true">
+      {ambientCodeSnippets.map((snippet, index) => (
+        <div
+          className={`code-ambient__column code-ambient__column--${index + 1}`}
+          key={snippet}
+        >
+          <div className="code-ambient__track">
+            {[0, 1, 2].map((copy) => (
+              <pre key={copy}>{snippet}</pre>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function AnimatedSection({ children, reduceMotion }) {
   return (
     <motion.div
@@ -45,12 +119,13 @@ function AtmosphereEffect({ reduceMotion }) {
     const context = canvas.getContext("2d");
     if (!context) return undefined;
 
-    let animationFrame;
+    let animationFrame = null;
     let lastFrameTime = 0;
     let width = 0;
     let height = 0;
     let drops = [];
     let embers = [];
+    let stars = [];
     let sparks = [];
     let lastTrailTime = 0;
     let lastTrailPoint = null;
@@ -66,36 +141,86 @@ function AtmosphereEffect({ reduceMotion }) {
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       const dropCount = Math.min(
-        isCoarsePointer ? 45 : 150,
-        Math.ceil((width * height) / (isCoarsePointer ? 22000 : 9000)),
+        isCoarsePointer ? 24 : 72,
+        Math.ceil((width * height) / (isCoarsePointer ? 36000 : 18000)),
       );
       drops = Array.from({ length: dropCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        length: 16 + Math.random() * 22,
-        speed: 48 + Math.random() * 58,
-        drift: 5 + Math.random() * 14,
-        opacity: 0.28 + Math.random() * 0.3,
+        length: 12 + Math.random() * 20,
+        speed: 20 + Math.random() * 28,
+        drift: 2 + Math.random() * 7,
+        opacity: 0.035 + Math.random() * 0.08,
       }));
-      const emberCount = isCoarsePointer ? 10 : 34;
+      const emberCount = isCoarsePointer ? 7 : 20;
       embers = Array.from({ length: emberCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: 1 + Math.random() * 1.8,
-        speed: 12 + Math.random() * 38,
-        drift: 5 + Math.random() * 15,
+        radius: 0.7 + Math.random() * 1.2,
+        speed: 7 + Math.random() * 18,
+        drift: 3 + Math.random() * 8,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.32 + Math.random() * 0.48,
+        opacity: 0.16 + Math.random() * 0.24,
+      }));
+      const starCount = isCoarsePointer ? 16 : 42;
+      stars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: 0.6 + Math.random() * 1.1,
+        speed: 3 + Math.random() * 9,
+        drift: 3 + Math.random() * 10,
+        phase: Math.random() * Math.PI * 2,
       }));
     };
 
     const drawAtmosphere = (time) => {
+      if (document.hidden) {
+        animationFrame = null;
+        return;
+      }
+
       animationFrame = window.requestAnimationFrame(drawAtmosphere);
       if (time - lastFrameTime < (isCoarsePointer ? 40 : 24)) return;
 
       const delta = Math.min((time - lastFrameTime) / 1000, 0.05);
       lastFrameTime = time;
       context.clearRect(0, 0, width, height);
+
+      const maxLinkDistance = isCoarsePointer ? 110 : 150;
+      stars.forEach((star, index) => {
+        star.x += Math.sin(time / 1600 + star.phase) * star.drift * delta;
+        star.y -= star.speed * delta;
+
+        if (star.y < -4) {
+          star.x = Math.random() * width;
+          star.y = height + 4;
+        }
+
+        for (let nextIndex = index + 1; nextIndex < stars.length; nextIndex += 1) {
+          const nextStar = stars[nextIndex];
+          const distance = Math.hypot(star.x - nextStar.x, star.y - nextStar.y);
+          if (distance > maxLinkDistance) continue;
+
+          const opacity = (1 - distance / maxLinkDistance) * 0.12;
+          context.beginPath();
+          context.moveTo(star.x, star.y);
+          context.lineTo(nextStar.x, nextStar.y);
+          context.strokeStyle = `rgba(94, 234, 212, ${opacity})`;
+          context.lineWidth = 0.7;
+          context.stroke();
+        }
+      });
+
+      stars.forEach((star) => {
+        const twinkle = 0.48 + Math.sin(time / 720 + star.phase) * 0.28;
+        context.beginPath();
+        context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        context.fillStyle = `rgba(191, 219, 254, ${twinkle})`;
+        context.shadowColor = "rgba(96, 165, 250, 0.6)";
+        context.shadowBlur = isCoarsePointer ? 2 : 5;
+        context.fill();
+      });
+      context.shadowBlur = 0;
 
       drops.forEach((drop) => {
         drop.x -= drop.drift * delta;
@@ -109,8 +234,8 @@ function AtmosphereEffect({ reduceMotion }) {
         context.beginPath();
         context.moveTo(drop.x, drop.y);
         context.lineTo(drop.x - 3, drop.y + drop.length);
-        context.strokeStyle = `rgba(239, 67, 83, ${drop.opacity})`;
-        context.lineWidth = 0.9;
+        context.strokeStyle = `rgba(96, 165, 250, ${drop.opacity})`;
+        context.lineWidth = 0.7;
         context.stroke();
       });
 
@@ -125,9 +250,9 @@ function AtmosphereEffect({ reduceMotion }) {
 
         context.beginPath();
         context.arc(ember.x, ember.y, ember.radius, 0, Math.PI * 2);
-        context.fillStyle = `rgba(255, 112, 48, ${ember.opacity})`;
-        context.shadowColor = "rgba(255, 76, 35, 0.8)";
-        context.shadowBlur = isCoarsePointer ? 4 : 9;
+        context.fillStyle = `rgba(94, 234, 212, ${ember.opacity})`;
+        context.shadowColor = "rgba(94, 234, 212, 0.55)";
+        context.shadowBlur = isCoarsePointer ? 3 : 7;
         context.fill();
       });
       context.shadowBlur = 0;
@@ -144,7 +269,7 @@ function AtmosphereEffect({ reduceMotion }) {
         context.arc(spark.x, spark.y, spark.radius, 0, Math.PI * 2);
         context.fillStyle = `rgba(${spark.color}, ${opacity})`;
         context.shadowColor = `rgba(${spark.color}, ${opacity})`;
-        context.shadowBlur = isCoarsePointer ? 5 : 12;
+        context.shadowBlur = isCoarsePointer ? 3 : 8;
         context.fill();
       });
       context.shadowBlur = 0;
@@ -167,9 +292,9 @@ function AtmosphereEffect({ reduceMotion }) {
           maxLife: 0.52,
           radius: 1 + Math.random() * 1.5,
           opacity: 0.8,
-          color: Math.random() > 0.35 ? "255, 117, 48" : "237, 38, 63",
+          color: Math.random() > 0.35 ? "94, 234, 212" : "96, 165, 250",
         });
-        if (sparks.length > 90) sparks.splice(0, sparks.length - 90);
+        if (sparks.length > 54) sparks.splice(0, sparks.length - 54);
         lastTrailTime = now;
       }
 
@@ -177,7 +302,7 @@ function AtmosphereEffect({ reduceMotion }) {
     };
 
     const handlePointerDown = (event) => {
-      const sparkCount = isCoarsePointer ? 10 : 18;
+      const sparkCount = isCoarsePointer ? 8 : 14;
       for (let index = 0; index < sparkCount; index += 1) {
         const angle = (Math.PI * 2 * index) / sparkCount;
         const speed = 45 + Math.random() * 130;
@@ -191,23 +316,48 @@ function AtmosphereEffect({ reduceMotion }) {
           maxLife: lifetime,
           radius: 1 + Math.random() * 1.7,
           opacity: 0.9,
-          color: index % 3 === 0 ? "255, 160, 62" : "242, 48, 62",
+          color: index % 3 === 0 ? "94, 234, 212" : "96, 165, 250",
         });
       }
-      if (sparks.length > 90) sparks.splice(0, sparks.length - 90);
+      if (sparks.length > 54) sparks.splice(0, sparks.length - 54);
+    };
+
+    const startAnimation = () => {
+      if (document.hidden || animationFrame !== null) return;
+      animationFrame = window.requestAnimationFrame(drawAtmosphere);
+    };
+
+    const stopAnimation = () => {
+      if (animationFrame === null) return;
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopAnimation();
+        sparks = [];
+        lastTrailPoint = null;
+        return;
+      }
+
+      lastFrameTime = 0;
+      startAnimation();
     };
 
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    animationFrame = window.requestAnimationFrame(drawAtmosphere);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    startAnimation();
 
     return () => {
-      window.cancelAnimationFrame(animationFrame);
+      stopAnimation();
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [reduceMotion]);
 
@@ -360,6 +510,17 @@ function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const handlePointerDown = (event) => {
+      if (event.pointerType === "mouse") {
+        root.classList.add("cursor-clicking");
+      }
+    };
+    const handlePointerUp = () => {
+      root.classList.remove("cursor-clicking");
+    };
+    const handlePointerLeave = () => {
+      root.classList.remove("has-pointer", "cursor-hovering", "cursor-clicking");
+    };
     const updatePointer = (event) => {
       if (event.pointerType !== "mouse") return;
       root.style.setProperty("--pointer-x", `${event.clientX}px`);
@@ -382,15 +543,23 @@ function App() {
     };
 
     window.addEventListener("pointermove", updatePointer, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("pointercancel", handlePointerUp, { passive: true });
+    document.documentElement.addEventListener("mouseleave", handlePointerLeave);
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
     window.addEventListener("resize", updateScrollProgress);
     updateScrollProgress();
 
     return () => {
       window.removeEventListener("pointermove", updatePointer);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+      document.documentElement.removeEventListener("mouseleave", handlePointerLeave);
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", updateScrollProgress);
-      root.classList.remove("has-pointer", "cursor-hovering");
+      root.classList.remove("has-pointer", "cursor-hovering", "cursor-clicking");
       root.style.removeProperty("--pointer-x");
       root.style.removeProperty("--pointer-y");
       root.style.removeProperty("--scroll-progress");
@@ -458,6 +627,7 @@ function App() {
       </div>
       <div className="fire-glow" aria-hidden="true" />
       <AtmosphereEffect reduceMotion={reduceMotion} />
+      <CodeAmbience />
       <div className="butterfly-layer">
         <Butterfly className="butterfly--one" flightClassName="butterfly-flight--one" />
         <Butterfly className="butterfly--two" flightClassName="butterfly-flight--two" />
@@ -465,6 +635,7 @@ function App() {
       </div>
       <div className="scanline-overlay" aria-hidden="true" />
       <div className="cursor-aura" aria-hidden="true" />
+      <div className="cursor-trail" aria-hidden="true" />
       <div className="cursor-ring" aria-hidden="true" />
       <div className="scroll-progress" aria-hidden="true" />
       <Navbar />

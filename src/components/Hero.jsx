@@ -2,15 +2,13 @@ import { useEffect, useState } from "react";
 import resumeUrl from "../assets/resume.pdf";
 
 const roleMessages = [
-  "Full Stack Java Developer",
-  "Spring Boot Developer",
-  "React Developer",
+  "Implementation Engineer",
+  "Full-Stack Developer",
+  "Software Engineer",
 ];
 
 const subtitleMessages = [
-  "Full Stack Java Developer specializing in Java, Spring Boot, React, MySQL, and REST APIs. Passionate about building scalable, secure, and user-friendly web applications.",
-  "Building secure REST APIs and scalable applications with Java and Spring Boot.",
-  "Creating responsive, modern interfaces with React and clean MySQL data models.",
+  "Full-Stack Developer with 1 year of internship experience.",
 ];
 
 function useTypewriter(messages) {
@@ -18,7 +16,7 @@ function useTypewriter(messages) {
   const [text, setText] = useState("");
 
   useEffect(() => {
-    const fullText = messages[messageIndex];
+    const fullText = messages[messageIndex % messages.length];
     let delay = 40;
 
     if (text === fullText) {
@@ -44,6 +42,29 @@ function Hero() {
   const name = "Surendhar J";
   const animatedSubtitle = useTypewriter(subtitleMessages);
   const [roleIndex, setRoleIndex] = useState(0);
+
+  const handleProfilePointerMove = (event) => {
+    if (event.pointerType !== "mouse") return;
+
+    const frame = event.currentTarget;
+    const bounds = frame.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+
+    frame.style.setProperty(
+      "--tilt-x",
+      `${((x / bounds.width) * 2 - 1) * 4}deg`,
+    );
+    frame.style.setProperty(
+      "--tilt-y",
+      `${(1 - (y / bounds.height) * 2) * 4}deg`,
+    );
+  };
+
+  const resetProfileTilt = (event) => {
+    event.currentTarget.style.removeProperty("--tilt-x");
+    event.currentTarget.style.removeProperty("--tilt-y");
+  };
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -127,34 +148,94 @@ function Hero() {
         </div>
 
         <div className="home-image">
-          <div className="profile-frame">
+          <div
+            className="profile-frame"
+            onPointerMove={handleProfilePointerMove}
+            onPointerLeave={resetProfileTilt}
+          >
+            <svg
+              className="profile-visual"
+              viewBox="0 0 360 360"
+              aria-hidden="true"
+            >
+              <defs>
+                <radialGradient id="profile-aura-gradient">
+                  <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.26" />
+                  <stop offset="55%" stopColor="#3b82f6" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <circle
+                className="profile-visual__aura"
+                cx="180"
+                cy="180"
+                r="110"
+                fill="url(#profile-aura-gradient)"
+              />
+              <circle
+                className="profile-core-pulse profile-core-pulse--first"
+                cx="180"
+                cy="180"
+                r="68"
+              />
+              <circle
+                className="profile-core-pulse profile-core-pulse--second"
+                cx="180"
+                cy="180"
+                r="68"
+              />
+              <circle className="profile-core-ring" cx="180" cy="180" r="68" />
+              <circle
+                className="profile-orbit profile-orbit--outer"
+                cx="180"
+                cy="180"
+                r="146"
+              />
+              <g className="profile-orbit profile-orbit--inner">
+                <ellipse cx="180" cy="180" rx="118" ry="78" />
+                <circle
+                  className="profile-orbit__particle"
+                  cx="298"
+                  cy="180"
+                  r="4"
+                />
+                <circle
+                  className="profile-orbit__particle profile-orbit__particle--small"
+                  cx="62"
+                  cy="180"
+                  r="2.5"
+                />
+              </g>
+              <g className="profile-orbit profile-orbit--fine">
+                <ellipse cx="180" cy="180" rx="100" ry="138" />
+                <circle
+                  className="profile-orbit__particle profile-orbit__particle--fine"
+                  cx="180"
+                  cy="42"
+                  r="2"
+                />
+              </g>
+              <g
+                className="profile-orbit profile-orbit--tilted"
+                transform="rotate(-32 180 180)"
+              >
+                <ellipse cx="180" cy="180" rx="132" ry="52" />
+                <circle
+                  className="profile-orbit__particle profile-orbit__particle--accent"
+                  cx="312"
+                  cy="180"
+                  r="3.5"
+                />
+              </g>
+              <circle className="profile-spark profile-spark--upper-left" cx="74" cy="68" r="2" />
+              <circle className="profile-spark profile-spark--top" cx="180" cy="25" r="2.5" />
+              <circle className="profile-spark profile-spark--side" cx="43" cy="107" r="2" />
+              <circle className="profile-spark profile-spark--bottom" cx="267" cy="309" r="2.5" />
+              <circle className="profile-spark profile-spark--lower-left" cx="88" cy="282" r="1.5" />
+            </svg>
             <div className="profile-inner" role="img" aria-label="S monogram">
               <span className="profile-monogram">S</span>
             </div>
-            <span className="profile-thread profile-thread--one" aria-hidden="true">
-              <svg viewBox="0 0 32 140" className="profile-thread__vine">
-                <path d="M15 0C13 28 21 41 16 64C12 83 21 105 15 140" />
-                <path d="M16 48C7 43 5 35 7 31C14 32 18 38 16 48Z" />
-                <path d="M15 78C24 72 27 65 25 60C18 61 14 68 15 78Z" />
-                <path d="M17 104C8 101 5 94 7 89C14 90 19 96 17 104Z" />
-              </svg>
-              <svg viewBox="0 0 40 32" className="profile-thread__butterfly">
-                <path d="M19 15C13 0 2 2 2 10c0 5 7 8 17 7zm2 0C27 0 38 2 38 10c0 5-7 8-17 7zM19 18C10 12 4 19 8 27c3 5 9 2 12-6zm2 0c9-6 15 1 11 9-3 5-9 2-12-6z" />
-                <path d="m19 14-1 14m3-14 1 14" className="profile-thread__body" />
-              </svg>
-            </span>
-            <span className="profile-thread profile-thread--two" aria-hidden="true">
-              <svg viewBox="0 0 32 140" className="profile-thread__vine">
-                <path d="M15 0C13 28 21 41 16 64C12 83 21 105 15 140" />
-                <path d="M16 48C7 43 5 35 7 31C14 32 18 38 16 48Z" />
-                <path d="M15 78C24 72 27 65 25 60C18 61 14 68 15 78Z" />
-                <path d="M17 104C8 101 5 94 7 89C14 90 19 96 17 104Z" />
-              </svg>
-              <svg viewBox="0 0 40 32" className="profile-thread__butterfly">
-                <path d="M19 15C13 0 2 2 2 10c0 5 7 8 17 7zm2 0C27 0 38 2 38 10c0 5-7 8-17 7zM19 18C10 12 4 19 8 27c3 5 9 2 12-6zm2 0c9-6 15 1 11 9-3 5-9 2-12-6z" />
-                <path d="m19 14-1 14m3-14 1 14" className="profile-thread__body" />
-              </svg>
-            </span>
           </div>
         </div>
       </div>

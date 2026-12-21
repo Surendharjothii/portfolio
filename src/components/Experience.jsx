@@ -6,12 +6,33 @@ function Experience() {
         <h2>Experience</h2>
         <div className="divider"></div>
         <p>
-          A brief look at my internship experience and the impact I made while
-          developing full-stack applications.
+          Experience across enterprise application development and healthcare
+          software implementation.
         </p>
       </div>
 
       <div className="about-grid">
+        <div className="detail-card">
+          <h3>Full-Time • IdeaEdu Technologies</h3>
+          <div className="edu-item">
+            <div className="edu-degree">Implementation Engineer</div>
+            <div className="edu-school">
+              DRHMS • Digital Resource Hospital Management System
+            </div>
+            <div className="edu-year">Aug 2026 – Present</div>
+          </div>
+          <p className="about-bio">
+            Working on DRHMS, handling hospital software implementation,
+            application configuration, SQL database operations, and technical
+            troubleshooting.
+          </p>
+          <p className="about-bio">
+            Contributing to hospital workflow implementation, module
+            configuration, data validation, and application support while
+            collaborating with technical teams and healthcare professionals.
+          </p>
+        </div>
+
         <div className="detail-card">
           <h3>Internship • Virtusa</h3>
           <div className="edu-item">
